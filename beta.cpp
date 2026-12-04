@@ -825,6 +825,16 @@
 	  Clock shootClock;
 	  const float shootDuration=0.25f;
 	  
+	  Texture bulletTex;
+	  bulletTex.loadFromFile("Data/bullet.png");
+	  Sprite Bullet;
+	  Bullet.setTexture(bulletTex);
+	  Bullet.setScale(2.5f,2.5f);
+	  float bullet_x=0;
+	  float bullet_y=0;
+	  float bullet_speed=700;
+	  bool bullet_active=false;
+	  
 	  Texture generadeTex[4];
 	  for(int i=0; i<4; i++)
 	          generadeTex[i].loadFromFile("Data/playerGenerade"+to_string(i+1)+".png");
@@ -1025,10 +1035,27 @@
 		  if(attackPressed==true && currentWeapon==1){
 			  shooting=true;
 			  shootClock.restart();
+			  bullet_active=true;
+			  bullet_y=player_y+30;
+			  if(facingRight)
+			            bullet_x=player_x+PlayerWidth;
+			  else
+			            player_x-=20;
+			  ammoMagnum--;
 		  }
 		  
 		  if(shooting==true && shootClock.getElapsedTime().asSeconds()>=shootDuration)
                           shooting = false;
+                          
+                  if(bullet_active==true){
+                          bullet_x+=bullet_speed*deltaTime;
+                          if (bullet_x<-100 || bullet_x>screen_x+100)
+                                    bullet_active=false;
+                  }
+                  if(ammoMagnum<=0){
+                          bullet_active=false;
+                          ammoMagnum=0;
+                  }
                   
                   if(attackPressed==true && currentWeapon==2){
                           generade=true;
@@ -1135,6 +1162,10 @@
 	      for(int i=0; i<5; i++)
 		          if(currentScreen==BlueJumping_screen[i])
 		                    window.draw(BlueJumpingSprite[i]);
+		  if(bullet_active){
+		                    Bullet.setPosition(bullet_x, bullet_y);
+                                    window.draw(Bullet);
+                  }
 		  
 						  // ===== FOOTER UPDATE =====
 		  int timeLeft = getTimeLeft(gameClock, totalLevelTime);
@@ -1176,7 +1207,6 @@
 				   enemyHealth, maxEnemyHealth,
 				   level, stage, currentWeapon,
 				   ammoMagnum, grenades, ringCount);
-          
 
 		  window.display();
 	  }
